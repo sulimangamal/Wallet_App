@@ -1,17 +1,20 @@
 import express from "express";
-import { getTransactionsByUserId } from "../controllers/transactionsController.js";
-import { createTransaction } from "../controllers/transactionsController.js";
-import { deleteTransaction } from "../controllers/transactionsController.js";
-import { getSummaryByUserId } from "../controllers/transactionsController.js";
+import { database } from "../config/db.js";
+import TransactionController from "../controllers/TransactionController.js";
+import TransactionRepository from "../repositories/TransactionRepository.js";
+import TransactionService from "../services/TransactionService.js";
 
 const router = express.Router();
+const transactionRepository = new TransactionRepository(database);
+const transactionService = new TransactionService(transactionRepository);
+const transactionController = new TransactionController(transactionService);
 
-router.get("/summary/:userId",getSummaryByUserId)
+router.get("/summary/:userId", transactionController.getSummaryByUserId);
 
-router.get("/:userId", getTransactionsByUserId)
+router.get("/:userId", transactionController.getTransactionsByUserId);
 
-router.post("/",createTransaction)
+router.post("/", transactionController.createTransaction);
 
-router.delete("/:id",deleteTransaction)
+router.delete("/:id", transactionController.deleteTransaction);
 
 export default router;

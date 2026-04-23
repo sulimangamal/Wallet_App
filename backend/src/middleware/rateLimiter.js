@@ -1,21 +1,30 @@
 import ratelimit from "../config/upstash.js";
 
-const rateLimiter=async (req,res,next)=>{
-    try {
+class RateLimiterMiddleware {
+    constructor(ratelimitService) {
+        this.ratelimitService = ratelimitService;
+        this.handle = this.handle.bind(this);
+    }
 
-        // in a real world you put the userId as your key 
-        const {success} = await ratelimit.limit("My-rate-limit");
+    async handle(req, res, next) {
+        try {
+            // In a real application you would prefer a user-specific key.
+            const { success } = await this.ratelimitService.limit("My-rate-limit");
 
-        if(!success){
-            return res.status(429).json({
-                message:"Too many request,please try again later"
-            })
+            if (!success) {
+                return res.status(429).json({
+                    message: "Too many request,please try again later"
+                });
+            }
+
+            next();
+        } catch (error) {
+            console.log("Rate limit error", error);
+            next(error);
         }
-        next();
-    } catch (error) {
-        console.log("Rate limit error",error);
-        next(error);
     }
 }
 
-export default rateLimiter
+const rateLimiterMiddleware = new RateLimiterMiddleware(ratelimit);
+
+export default rateLimiterMiddleware.handle;
